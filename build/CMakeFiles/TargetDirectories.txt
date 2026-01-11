@@ -1,0 +1,3 @@
+/mnt/e/Programming/C++/OpenGL/build/CMakeFiles/MyApp.dir
+/mnt/e/Programming/C++/OpenGL/build/CMakeFiles/edit_cache.dir
+/mnt/e/Programming/C++/OpenGL/build/CMakeFiles/rebuild_cache.dir
