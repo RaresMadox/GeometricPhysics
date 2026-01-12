@@ -30,9 +30,12 @@ void Geometry::rotate_xy(Cube *cube)
 }
 
 
-void Geometry::rotate_xz(Cube *cube)
-{
-    angle += speed * dt;
+void Geometry::rotate_xz(Cube *cube,bool _run)
+{   
+    if(_run)
+        angle += speed * dt;
+    else
+        angle += 0;
     for(auto pt : *cube->getEdgePoints())
     {
     
@@ -67,7 +70,7 @@ void Geometry::projection(Cube *c)
 void Geometry::rotate(Cube *c)
 {   
     c->resetSize();
-    rotate_xz(c);
+    rotate_xz(c,true);
     translateZ(c,camera_dz);
     projection(c);
 }
@@ -84,4 +87,12 @@ void Geometry::connectedCubes(Cube *cubeA, Cube *cubeB)
     }
 
 
+}
+
+void Geometry::cubeUpdate(Cube *cube)
+{   
+    cube->resetSize();
+    rotate_xz(cube,false);
+    translateZ(cube,camera_dz);
+    projection(cube);
 }

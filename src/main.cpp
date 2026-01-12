@@ -10,43 +10,11 @@
 const float FPS = 60;
 float angle = 0;
 float speed = 2.0f;     // Rotation speed in radians per second
-float camera_dz = 1.5f; // Distance from the camera (depth)
+float camera_dz;
+bool _pause = false;
+bool _spaceWasPressed = false;
 
-// The original 3D "Model" position
-// Setting startX to 0.4 defines the radius of the circle
-float startX = 0.4f;
-float startY = 0.4f;
-float startZ = 0.0f;
 
-void rotate_xy(Square *sq, float px, float py, float theta) {
-    float x = sq->getX();
-    float y = sq->getY();
-    float z = sq->getZ();
-
-    float c = cos(theta);
-    float s = sin(theta);
-
-    // XY Rotation Formula around pivot (px, py)
-    float newX = (x - px) * c - (y - py) * s + px;
-    float newY = (x - px) * s + (y - py) * c + py;
-
-    sq->resetPosition(newX, newY, z);
-}
-
-void rotate_xz(Square *sq, float px, float pz, float theta) {
-    float x = sq->getX();
-    float y = sq->getY();
-    float z = sq->getZ();
-
-    float c = cos(theta);
-    float s = sin(theta);
-
-    // XY Rotation Formula around pivot (px, py)
-    float newX = (x - px) * c - (z - pz) * s + px;
-    float newY = (x - px) * s + (z - pz) * c + pz;
-
-    sq->resetPosition(newX, y, newY);
-}
 
 void drawGrid(int slices) {
     glBegin(GL_LINES);
@@ -85,46 +53,61 @@ int main() {
     glfwMakeContextCurrent(window);
 
     // Initial square
-    auto square1 = new Square(0.01, startX, startY, startZ);
-    auto square2 = new Square(0.01, -startX, -startY, startZ);
-    auto square3 = new Square(0.01, startX, -startY, startZ);
-    auto square4 = new Square(0.01, -startX, startY, startZ);
-
-
-    auto square1_1 = new Square(0.01, startX, startY, 0.8f+startZ);
-    auto square2_1 = new Square(0.01, -startX, -startY, 0.8f+startZ);
-    auto square3_1 = new Square(0.01, startX, -startY, 0.8f+startZ);
-    auto square4_1 = new Square(0.01, -startX, startY, 0.8f+startZ);
+    
 
     Cube *cube = new Cube(0.9f,0.0f,0.0f,0.0f);
     Cube *cube2 = new Cube(0.2f,0.0f,0.0f,0.0f);
     Geometry *geometry = new Geometry();
-
+    camera_dz = geometry->getCamera_dz();
     while (!glfwWindowShouldClose(window)) {
         // BACKGROUND #101010
         glClearColor(0.06f, 0.06f, 0.06f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         drawGrid(2);
+
+        glfwSetWindowUserPointer(window, geometry); 
+
+        glfwSetScrollCallback(window, [](GLFWwindow* w, double x, double y) {
+    
+        Geometry* geom = static_cast<Geometry*>(glfwGetWindowUserPointer(w));
+    
+            if((geom->getCamera_dz()+(float)y * 0.2f) < 0.7f ) return;
+            geom->setCamera_dz(geom->getCamera_dz()+(float)y * 0.2f) ;
+            printf("New Camera Z: %f\n", geom->getCamera_dz()); // See if it changes in terminal
+        });
+
+        bool _spaceIsDown = (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS);
+       
+         if (_spaceIsDown && !_spaceWasPressed) {
+        _pause = !_pause;
+        }
+
+             // 3. Update the tracking variable for the next frame
+        _spaceWasPressed = _spaceIsDown;
+        if(!_pause)
+        {
         float dt = 1.0f / FPS;
-        angle += speed * dt;
-        // geometry->rotate_xz(cube);
-        // geometry->translateZ(cube,camera_dz);
-        // geometry->projection(cube);
+        angle += speed * dt;      
 
         geometry->rotate(cube);
         cube->draw();
         geometry->rotate(cube2);
         cube2->draw();
         geometry->connectedCubes(cube,cube2);
-
-
+        } else {
+        geometry->connectedCubes(cube,cube2);
+        geometry->cubeUpdate(cube);
+        geometry->cubeUpdate(cube2);
+        cube->draw();
+        cube2->draw();
+        }
+        
         glfwSwapBuffers(window);
         glfwPollEvents();
         std::this_thread::sleep_for(std::chrono::milliseconds((int)(1000 / FPS)));
     }
 
-    delete square1;
-    delete square2;
+
     glfwTerminate();
     return 0;
 }
